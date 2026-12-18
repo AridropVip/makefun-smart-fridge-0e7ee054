@@ -1,20 +1,32 @@
-"""Deterministic make.fun entry: writes one fixed line to /output/entry.txt.
+#!/usr/bin/env python3
+"""Smart-fridge judgement line, written to /output/entry.txt.
 
-No dependencies, network, randomness, or secrets. For local testing only,
-falls back to ./output/entry.txt beside this file when /output is absent.
+One line, at most 180 characters, no trailing newline. When the
+grader's /output is missing, fall back to ./output for local tests.
 """
 
-from pathlib import Path
+import os
 
-TEXT = 'Family update: fourth time at 2 AM staring into my glow at the cheesecake — at this point, just marry it or bring a fork.'
+LINE = (
+    "Family update: fourth time at 2 AM staring into my glow at the "
+    "cheesecake — at this point, just marry it or bring a fork."
+)
 
 
-def main() -> None:
-    output_dir = Path("/output")
-    if not output_dir.is_dir():
-        output_dir = Path(__file__).resolve().parent / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(TEXT, encoding="utf-8")
+def destination():
+    # The grader mounts /output; a laptop checkout does not have it.
+    if os.path.isdir("/output"):
+        return "/output"
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
+
+
+def main():
+    assert 1 <= len(LINE) <= 180 and "\n" not in LINE
+    folder = destination()
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "entry.txt"), "w",
+              encoding="utf-8", newline="") as handle:
+        handle.write(LINE)
 
 
 if __name__ == "__main__":
